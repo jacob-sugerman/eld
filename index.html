@@ -1517,10 +1517,8 @@ to get oriented; follow the links to see our typical service area, IG, and partn
       (function () {
         var TWIN_CITIES = [44.972780238620096, -93.13722684429911];
         var CARTO_API_KEY = 'cb1_446o_1_b46dd8d8d48394a72956f75f';
-        var coarsePointer = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
         var prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        var isFirefox = /firefox/i.test(navigator.userAgent || '');
-        var useCrispMapTransition = prefersReducedMotion || (coarsePointer && isFirefox);
+        var useCrispMapTransition = prefersReducedMotion;
 
         // Scale both initial and fly-to zoom proportionally to the rendered mask size
         // so the same geographic coverage is visible on all screen sizes.
@@ -1565,7 +1563,7 @@ to get oriented; follow the links to see our typical service area, IG, and partn
 
         var mainTileLayer = L.tileLayer(
           'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-          { maxZoom: 19, updateWhenZooming: false, keepBuffer: 8 }
+          { maxZoom: 19, updateWhenIdle: false, updateWhenZooming: false, keepBuffer: 8 }
         ).addTo(map);
 
         // Label overlay — dark_only_labels: white text with dark halo, standard
@@ -1846,8 +1844,7 @@ to get oriented; follow the links to see our typical service area, IG, and partn
             ? [TWIN_CITIES[0] + 0.14, TWIN_CITIES[1]]
             : TWIN_CITIES;
 
-          // Firefox mobile can raster-scale tiles and markers mid-fly, causing a blurry
-          // "green blotch" before the end state. Use a pan-first path there to stay crisp.
+          // Respect reduced-motion preferences with a pan followed by an instant zoom.
           if (useCrispMapTransition) {
             map.panTo(flyCenter, { animate: true, duration: 1.1, easeLinearity: 0.35 });
             map.once('moveend', function () {
