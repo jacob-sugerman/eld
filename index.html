@@ -1563,7 +1563,7 @@ to get oriented; follow the links to see our typical service area, IG, and partn
 
         var mainTileLayer = L.tileLayer(
           'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-          { maxZoom: 19, updateWhenIdle: false, updateWhenZooming: false, keepBuffer: 8 }
+          { maxZoom: 19, updateWhenIdle: false, updateWhenZooming: true, keepBuffer: 8 }
         ).addTo(map);
 
         // Label overlay — dark_only_labels: white text with dark halo, standard
@@ -1796,8 +1796,7 @@ to get oriented; follow the links to see our typical service area, IG, and partn
               return [x, y];
             }
             var lat = TWIN_CITIES[0], lon = TWIN_CITIES[1];
-            // Fetch a 5x5 block at both floor and ceil of FLY_ZOOM — Leaflet renders
-            // tiles at floor(zoom) scaled up, so those are the critical ones.
+            // Fetch a 5x5 block at both neighboring zoom levels.
             [Math.floor(FLY_ZOOM), Math.ceil(FLY_ZOOM)].forEach(function (z) {
               var c = latLonToTile(lat, lon, z);
               for (var dy = -2; dy <= 2; dy++) {
