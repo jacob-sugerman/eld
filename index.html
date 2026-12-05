@@ -738,6 +738,7 @@
     <h1 class="visually-hidden">Ecology Landscape Design — Ecological Landscaping in the Twin Cities, Minnesota</h1>
     <div id="app"></div>
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <!-- Locally patched for high-precision ripple texture sampling on mobile GPUs. -->
     <script src="./jquery.ripples-min.js"></script>
       <script>
         // Mobile/WebView compatibility: some environments expose a partial
@@ -761,26 +762,6 @@
         dropRadius: 10,
         perturbance: 0.01,
       });
-      var ripple = $el.data("ripples");
-      $(window).off("resize", ripple.updateSize);
-      ripple.$canvas.css({ width: "100%", height: "100%" });
-      ripple.updateSize = function () {
-        var width = $el.innerWidth();
-        var height = $el.innerHeight();
-        var scale = 1;
-        if (width > 0 && height > 0 && window.matchMedia("(max-width: 600px), (pointer: coarse)").matches) {
-          // Limit the drawing buffer to avoid excessive GPU work on dense screens.
-          scale = Math.max(1, Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(2000000 / (width * height))));
-        }
-        var pixelWidth = Math.round(width * scale);
-        var pixelHeight = Math.round(height * scale);
-        if (ripple.canvas.width !== pixelWidth || ripple.canvas.height !== pixelHeight) {
-          ripple.canvas.width = pixelWidth;
-          ripple.canvas.height = pixelHeight;
-        }
-      };
-      $(window).on("resize", ripple.updateSize);
-      ripple.updateSize();
       $el.ripples("show");
       function randomDrop() {
         var x = Math.random() * $el.outerWidth();
